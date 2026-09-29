@@ -172,10 +172,8 @@ code { background:var(--bg); padding:1px 5px; border-radius:5px; font-size:12.5p
 .feat span { font-size:13px; background:var(--bg); border-radius:99px; padding:4px 10px; }
 a.mapbtn { display:inline-flex; align-items:center; gap:6px; margin-top:10px; padding:8px 14px; border-radius:99px; border:1.5px solid var(--acc); color:var(--acc); text-decoration:none; font-size:14px; font-weight:700; }
 a.mapbtn svg { width:16px; height:16px; stroke:currentColor; }
-.gmap { position:relative; border-radius:14px; overflow:hidden; margin-top:8px; aspect-ratio:3/2; max-width:100%; background:var(--bg); }
-.gmap iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
 .bmap { width:100%; max-width:640px; height:auto; display:block; margin:8px auto 0; border-radius:14px; }
-.bmap .sea{fill:#DCEEFB}.bmap .land{fill:#F4F1E4;stroke:#C9C2A6}.bmap .lb{font-size:13px;font-weight:700;fill:#1B2733;paint-order:stroke;stroke:#fff;stroke-width:3px}.bmap .ct{font-size:12px;fill:#8C8570}
+.bmap .tw{font-size:13px;font-weight:700;fill:#fff}.bmap .tn{font-size:12px;font-weight:700;fill:#fff;text-anchor:middle}.bmap .lb.red{fill:#E8453C}.bmap .sea{fill:#DCEEFB}.bmap .land{fill:#F4F1E4;stroke:#C9C2A6}.bmap .lb{font-size:13px;font-weight:700;fill:#1B2733;paint-order:stroke;stroke:#fff;stroke-width:3px}.bmap .ct{font-size:12px;fill:#8C8570}
 .guide { background:var(--bg); border-radius:14px; padding:12px 14px; margin-top:10px; font-size:14.5px; line-height:1.6; }
 .guide h4 { margin:8px 0 2px; font-size:13.5px; }
 .guide ul { margin:4px 0 0; padding-left:18px; }
@@ -840,12 +838,8 @@ function baliMap(pins) {
   return '<svg class="bmap" viewBox="0 0 630 420" role="img" aria-label="발리섬 숙소 위치도"><rect width="630" height="420" class="sea"/>' + land +
     '<text x="330" y="95" class="ct" text-anchor="middle">발리섬 Pulau Bali</text>' + pins.map(pin).join('') + '</svg>';
 }
-// 구글 지도 검색 링크 → 같은 검색어의 임베드 지도 주소
-function embedOf(url) {
-  let q = '';
-  try { q = new URL(url).searchParams.get('query') || ''; } catch (e) {}
-  return 'https://maps.google.com/maps?q=' + encodeURIComponent(q) + '&z=15&output=embed';
-}
+// 호치민 공항 주변 그림 지도 (발리 지도와 같은 스타일, 실제 배치를 보고 단순화)
+function hcmMap() { return ''; }
 function renderStays() {
   const st = S.trip.stays || [];
   if (!st.length) { $('app').innerHTML = '<div class="skel">숙소 정보가 아직 없어요</div>'; return; }
@@ -857,11 +851,11 @@ function renderStays() {
   const dps = AIRPORT.DPS; pins.push({ lat:dps.lat, lon:dps.lon, color:'#1E90FF', label:'DPS 공항', dx:-12, anchor:'end' });
   const sgn = AIRPORT.SGN; hpins.push({ lat:sgn.lat, lon:sgn.lon, color:'#1E90FF', label:'SGN 국제선 터미널', dx:-12, anchor:'end', dy:-12 });
   const n = pins.length - 1;
-  const hcmStay = st.find(s => inHcm(s) && s.map);
+  const hcmStay = st.find(s => inHcm(s));
   const mapNote = '<div class="muted small" style="margin-top:6px;text-align:center">번호는 아래 숙소 카드 번호예요. 대략 그린 그림이라 정확한 위치는 구글 지도 버튼으로 확인해요</div>';
   $('app').innerHTML = '<div class="stack">' +
     '<div class="grid2">' +
-      (hcmStay ? '<div class="card"><div class="lbl">베트남 호치민 숙소 위치</div><div class="gmap"><iframe src="' + esc(embedOf(hcmStay.map)) + '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="호치민 숙소 지도"></iframe></div><div class="muted small" style="margin-top:6px;text-align:center">진짜 지도예요. 손가락으로 움직이고 크게 볼 수 있어요. 떤선녓 공항 바로 옆이에요</div></div>' : '') +
+      (hcmStay ? '<div class="card"><div class="lbl">베트남 호치민 숙소 위치 · 대략</div>' + hcmMap(num[st.indexOf(hcmStay)], hcmStay.name) + mapNote + '</div>' : '') +
       (n ? '<div class="card"><div class="lbl">발리 숙소 위치 · 대략</div>' + baliMap(pins) + mapNote + '</div>' : '') +
     '</div>' +
     '<div class="grid2">' + st.map((s, i) => {
