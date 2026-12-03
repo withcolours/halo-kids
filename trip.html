@@ -867,7 +867,6 @@ function baliMap(pins) {
     '<text x="330" y="95" class="ct" text-anchor="middle">발리섬 Pulau Bali</text>' + pins.map(pin).join('') + '</svg>';
 }
 // 호치민 공항 주변 그림 지도 (발리 지도와 같은 스타일, 실제 배치를 보고 단순화)
-function hcmMap() { return ''; }
 function renderStays() {
   const st = S.trip.stays || [];
   if (!st.length) { $('app').innerHTML = '<div class="skel">숙소 정보가 아직 없어요</div>'; return; }
@@ -883,7 +882,6 @@ function renderStays() {
   const mapNote = '<div class="muted small" style="margin-top:6px;text-align:center">번호는 아래 숙소 카드 번호예요. 대략 그린 그림이라 정확한 위치는 구글 지도 버튼으로 확인해요</div>';
   $('app').innerHTML = '<div class="stack">' +
     '<div class="grid2">' +
-      (hcmStay ? '<div class="card"><div class="lbl">베트남 호치민 숙소 위치 · 대략</div>' + hcmMap(num[st.indexOf(hcmStay)], hcmStay.name) + mapNote + '</div>' : '') +
       (n ? '<div class="card"><div class="lbl">발리 숙소 위치 · 대략</div>' + baliMap(pins) + mapNote + '</div>' : '') +
     '</div>' +
     '<div class="grid2">' + st.map((s, i) => {
