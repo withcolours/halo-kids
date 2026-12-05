@@ -18,7 +18,8 @@ body { background:var(--bg); color:var(--ink); font-family:'Noto Sans KR',sans-s
 .header { width:100%; max-width:600px; margin-bottom:12px; display:flex; align-items:center; gap:9px; }
 .hbtn { height:40px; min-width:40px; border:1.5px solid var(--line); background:var(--card); border-radius:99px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink); flex:0 0 auto; text-decoration:none; font-size:12px; font-weight:700; padding:0 10px; font-family:inherit; }
 .hbtn:active { transform:scale(.95); }
-h1 { font-family:'Jua',sans-serif; font-weight:400; font-size:24px; margin:0; flex:1; }
+h1 { font-family:'Jua',sans-serif; font-weight:400; font-size:28px; margin:0; flex:1; }
+.greet { font-family:'Jua',sans-serif; font-size:22px; margin:2px 0 3px; }
 .svgi { width:19px; height:19px; }
 main { width:100%; max-width:600px; }
 .modeToggle { display:flex; gap:3px; background:var(--card); border:1.5px solid var(--line); border-radius:99px; padding:3px; margin-bottom:12px; }
@@ -116,13 +117,14 @@ main { width:100%; max-width:600px; }
 
 <div class="header">
   <button class="hbtn" onclick="history.back()" aria-label="뒤로" style="width:40px;padding:0"><svg class="svgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
-  <h1>주간 계획</h1>
+  <h1>오늘</h1>
   <a class="hbtn" id="paperLink" href="planner-print.html?paper=1" title="시간표 보기(태블릿)" style="display:flex;align-items:center;gap:4px"><svg class="svgi" style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="22"/></svg>시간표</a>
   <a href="index.html" class="hbtn" title="처음으로" style="width:40px;padding:0"><svg class="svgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></a>
 </div>
 
 <main>
   <div id="vbarWrap"></div>
+  <div class="greet" id="greet" style="display:flex;align-items:baseline;gap:10px;margin-bottom:10px"><span id="greetTxt">안녕!</span><a id="starBadge" href="shop.html" style="margin-left:auto;font-size:17px;color:var(--gold);display:none;text-decoration:none">⭐ 0</a></div>
   <div id="dedupWrap"></div>
   <div class="modeToggle"><a href="today.html">일간</a><a href="week.html" class="on">주간</a></div>
   <div class="weekbar">
@@ -130,7 +132,7 @@ main { width:100%; max-width:600px; }
     <button class="wlabel" id="wLabel" title="이번 주로">–</button>
     <button class="wnav" id="nextW" aria-label="다음 주">▶</button>
   </div>
-  <div class="pctline"><span id="wPct">–</span><span class="bar"><b id="wBar"></b></span><a href="shop.html" id="starLink" style="display:none">⭐ –</a></div>
+  <div class="pctline"><span id="wPct">–</span><span class="bar"><b id="wBar"></b></span></div>
   <div id="content"><div class="skel">불러오는 중…</div></div>
 </main>
 
@@ -282,6 +284,7 @@ function computeGame(weeks,checks,reds){
 /* ── 상태 ── */
 const VC=(function(){try{return JSON.parse(localStorage.getItem('viewChild')||'null')}catch(e){return null}})();
 const QCHILD=new URLSearchParams(location.search).get('child');
+{ const nk=localStorage.getItem('nickname')||localStorage.getItem('username'); if(nk) document.addEventListener('DOMContentLoaded',()=>{ if(!CHILD) $('greetTxt').textContent=`안녕, ${nk}!`; }); }
 const CHILD=QCHILD||(VC&&VC.uid)||null;
 let myUid=null, uid=null, parentMode=false;
 let state={weekStart:'',memo:'',tasks:[],library:[],checks:{}};
@@ -335,7 +338,7 @@ async function loadStars(){
       db.ref(`redemptions/${uid}`).once('value')
     ]);
     const g=computeGame(wS.val()||{},cS.val()||{},rS.val()||{});
-    const a=$('starLink'); a.textContent='⭐ '+g.balance; a.style.display='';
+    const a=$('starBadge'); a.textContent='⭐ '+g.balance; a.style.display='';
   }catch(e){}
 }
 
@@ -640,6 +643,7 @@ if(!localStorage.getItem('currentUser')){
         const cu=(await db.ref(`users/${CHILD}`).once('value')).val();
         if(!cu)throw new Error('no-user');
         const nm=cu.nickname||cu.username||'아이';
+        $('greetTxt').textContent=`${nm}의 오늘`;
         $('vbarWrap').innerHTML=`<div class="vbar"><span>${esc(nm)}의 주간 계획 (부모 모드)</span><button id="vcOff2">내 계정으로</button></div>`;
         $('vcOff2').onclick=()=>{ localStorage.removeItem('viewChild'); location.href='week.html'; };
         $('paperLink').href='planner-print.html?paper=1&child='+encodeURIComponent(CHILD);

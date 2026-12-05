@@ -69,13 +69,9 @@ input:focus, select:focus { outline:none; border-color:var(--acc); }
   </div>
 
   <div class="form-group" id="linkWrap" style="display:none">
-    <label>아이 계정 연결</label>
-    <div style="display:flex;gap:8px">
-      <input type="text" id="childName" placeholder="아이 아이디 입력" autocapitalize="none" autocorrect="off" style="flex:1">
-      <button type="button" onclick="linkChild()" style="border:none;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;padding:0 18px;font-family:inherit;cursor:pointer">연결</button>
-    </div>
+    <label>연결된 아이</label>
     <div id="childList" style="margin-top:8px"></div>
-    <div style="font-size:12px;color:var(--sub);margin-top:4px">연결하면 아이의 계획을 보고 수정할 수 있어요 (체크는 아이만) · <a href="parent.html" style="color:var(--acc)">부모 홈 열기</a></div>
+    <div style="font-size:12px;color:var(--sub);margin-top:4px">아이 연결은 관리자가 해요 — 바꾸려면 관리자에게 요청하세요 · <a href="parent.html" style="color:var(--acc)">부모 홈 열기</a></div>
   </div>
 
   <div class="btn-group">
@@ -194,39 +190,18 @@ async function loadChildren() {
   try {
     const s = await db.ref(`parents/${userId}`).once('value');
     const kids = Object.keys(s.val() || {});
-    if (!kids.length) { box.innerHTML=''; return; }
+    if (!kids.length) { box.innerHTML='<span style="font-size:13px;color:var(--sub)">아직 연결된 아이가 없어요</span>'; return; }
     const rows = await Promise.all(kids.map(async cu => {
       const u = (await db.ref(`users/${cu}`).once('value')).val() || {};
       return { cu, name: u.nickname || u.username || cu.slice(0,6) };
     }));
     box.innerHTML = rows.map(r =>
-      `<span style="display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--ok);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;margin:0 6px 6px 0">${r.name}<button onclick="unlinkChild('${r.cu}')" style="border:none;background:none;color:var(--sub);cursor:pointer;font-size:13px;padding:0">✕</button></span>`
+      `<span style="display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--ok);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;margin:0 6px 6px 0">${r.name}</span>`
     ).join('');
   } catch(e) { box.innerHTML = '<span style="font-size:12px;color:var(--sub)">연결 목록을 불러오지 못했어요 (보안 규칙 게시 필요)</span>'; }
 }
 
-async function linkChild() {
-  const userId = localStorage.getItem('currentUser');
-  const name = document.getElementById('childName').value.trim().toLowerCase();
-  const msg = document.getElementById('message');
-  if (!name) { msg.textContent = '아이 아이디를 입력하세요'; return; }
-  if (name === localStorage.getItem('username')) { msg.textContent = '자기 자신은 연결할 수 없어요'; return; }
-  try {
-    const s = await db.ref(`usernames/${name}`).once('value');
-    const cu = s.val();
-    if (!cu) { msg.textContent = `'${name}' 계정을 찾을 수 없어요 — 아이 기기에서 한 번 로그인하면 검색돼요`; return; }
-    await db.ref(`parents/${userId}/${cu}`).set(true);
-    document.getElementById('childName').value='';
-    msg.textContent = '연결했어요!';
-    loadChildren();
-  } catch(e) { msg.textContent = '연결 실패: ' + (e.code||e.message); }
-}
-
-async function unlinkChild(cu) {
-  const userId = localStorage.getItem('currentUser');
-  if (!confirm('이 아이와의 연결을 해제할까요?')) return;
-  try { await db.ref(`parents/${userId}/${cu}`).remove(); loadChildren(); } catch(e) {}
-}
+// 아이 연결·해제는 관리자 화면(admin.html)에서만 — DB 규칙도 parents/ 쓰기를 관리자로 제한
 </script>
 </body>
 </html>

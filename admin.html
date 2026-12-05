@@ -27,6 +27,11 @@ tr:nth-child(even) td { background:var(--alt); }
 .badge { font-size:11px; font-weight:700; border-radius:99px; padding:2px 8px; color:#fff; }
 .muted { color:var(--sub); }
 .loading { color:var(--sub); padding:30px; text-align:center; }
+.kid { display:inline-flex; align-items:center; gap:4px; font-size:12.5px; font-weight:700; background:var(--alt); border:1px solid var(--line); border-radius:99px; padding:3px 6px 3px 10px; margin:2px 4px 2px 0; }
+.kid button { border:none; background:none; color:var(--sub); cursor:pointer; font-size:14px; line-height:1; padding:0 2px; }
+.kid button:hover { color:#C0392B; }
+.addSel { border:1px solid var(--line); border-radius:8px; padding:4px 6px; font-size:12px; font-family:inherit; background:var(--card); color:var(--ink); }
+.note { width:100%; max-width:860px; font-size:12.5px; color:var(--sub); margin:6px 0 0; }
 </style>
 </head>
 <body>
@@ -39,9 +44,17 @@ tr:nth-child(even) td { background:var(--alt); }
 <h2>사용자</h2>
 <div class="panel"><div class="loading" id="usersLoading">불러오는 중...</div>
 <table id="usersTable" style="display:none">
-<thead><tr><th>계정</th><th>닉네임</th><th>생년(나이)</th><th>역할</th><th>읽음/봤음</th><th>가입일</th></tr></thead>
+<thead><tr><th>계정</th><th>닉네임</th><th>생년(나이)</th><th>역할</th><th>연결</th><th>읽음/봤음</th><th>가입일</th></tr></thead>
 <tbody id="usersBody"></tbody>
 </table></div>
+
+<h2>부모 · 아이 연결</h2>
+<div class="panel"><div class="loading" id="linkLoading">불러오는 중...</div>
+<table id="linkTable" style="display:none">
+<thead><tr><th>부모</th><th>연결된 아이</th><th>아이 연결하기</th></tr></thead>
+<tbody id="linkBody"></tbody>
+</table></div>
+<p class="note">부모 역할(또는 관리자) 계정만 나옵니다. 연결하면 그 부모가 아이의 오늘·주간·과제·상점·자료함을 보고 고칠 수 있어요.</p>
 
 <h2>최근 활동</h2>
 <div class="panel"><div class="loading" id="actLoading">불러오는 중...</div>
@@ -100,7 +113,7 @@ window.addEventListener('load', () => {
            <option value="child"${u.role!=='parent'?' selected':''}>아이</option>
            <option value="parent"${u.role==='parent'?' selected':''}>부모</option>
          </select>`;
-    return `<tr><td><b>${u.username || uid}</b></td><td>${u.nickname || '<span class="muted">-</span>'}</td><td>${age}</td><td>${role}</td><td>책 ${books} · 영상 ${otts}</td><td class="muted">${fmt(u.createdAt)}</td></tr>`;
+    return `<tr><td><b>${u.username || uid}</b></td><td>${u.nickname || '<span class="muted">-</span>'}</td><td>${age}</td><td>${role}</td><td class="muted" data-link="${uid}">-</td><td>책 ${books} · 영상 ${otts}</td><td class="muted">${fmt(u.createdAt)}</td></tr>`;
   });
   document.getElementById('usersBody').innerHTML = rows.join('');
   document.querySelectorAll('.roleSel').forEach(sel => {
@@ -108,12 +121,54 @@ window.addEventListener('load', () => {
       const target = sel.dataset.uid;
       const want = sel.value;
       if (!confirm(`이 사용자의 역할을 '${want==='parent'?'부모':'아이'}'로 바꿀까요?`)) { sel.value = want==='parent'?'child':'parent'; return; }
-      try { await db.ref(`users/${target}/role`).set(want); alert('변경했습니다'); }
+      try { await db.ref(`users/${target}/role`).set(want); users[target].role = want; alert('변경했습니다'); loadLinks(); }
       catch(e) { alert('변경 실패: ' + (e.code||e.message)); }
     };
   });
   document.getElementById('usersLoading').style.display = 'none';
   document.getElementById('usersTable').style.display = '';
+
+  // 부모 · 아이 연결 (parents/{부모uid}/{아이uid}: true — 규칙상 관리자가 읽기·쓰기 가능)
+  const nameOf = uid => (users[uid] && (users[uid].username || users[uid].nickname)) || uid.slice(0, 6);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  async function loadLinks() {
+    const parents = Object.keys(users).filter(uid => users[uid].role === 'parent' || users[uid].role === 'admin');
+    const links = {};
+    await Promise.all(parents.map(async p => { links[p] = (await db.ref(`parents/${p}`).once('value')).val() || {}; }));
+    const kidsAll = Object.keys(users).filter(uid => users[uid].role !== 'parent' && users[uid].role !== 'admin')
+      .sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+    document.getElementById('linkBody').innerHTML = parents.sort((a, b) => nameOf(a).localeCompare(nameOf(b))).map(p => {
+      const ks = Object.keys(links[p]).filter(k => links[p][k]);
+      const chips = ks.map(k => `<span class="kid">${esc(nameOf(k))}<button data-unlink="${p}|${k}" aria-label="${esc(nameOf(k))} 연결 끊기" title="연결 끊기">×</button></span>`).join('') || '<span class="muted">없음</span>';
+      const opts = kidsAll.filter(k => !ks.includes(k)).map(k => `<option value="${k}">${esc(nameOf(k))}</option>`).join('');
+      return `<tr><td><b>${esc(nameOf(p))}</b>${users[p].role === 'admin' ? ' <span class="badge" style="background:#1E90FF">admin</span>' : ''}</td><td style="white-space:normal">${chips}</td>
+        <td>${opts ? `<select class="addSel" data-link-to="${p}"><option value="">아이 고르기 ▾</option>${opts}</select>` : '<span class="muted">-</span>'}</td></tr>`;
+    }).join('') || '<tr><td colspan="3" class="muted">부모 계정이 없어요. 위 표에서 역할을 「부모」로 바꾸세요.</td></tr>';
+    // 사용자 표의 「연결」 칸
+    document.querySelectorAll('[data-link]').forEach(td => {
+      const uid = td.dataset.link;
+      if (links[uid]) { const n = Object.keys(links[uid]).length; td.textContent = n ? `아이 ${n}명` : '-'; }
+      else { const ps = parents.filter(p => links[p][uid]).map(nameOf); td.textContent = ps.length ? '부모: ' + ps.join(', ') : '-'; }
+    });
+    document.getElementById('linkLoading').style.display = 'none';
+    document.getElementById('linkTable').style.display = '';
+  }
+  document.getElementById('linkBody').addEventListener('change', async e => {
+    const sel = e.target.closest('[data-link-to]'); if (!sel || !sel.value) return;
+    const p = sel.dataset.linkTo, k = sel.value;
+    if (!confirm(`${nameOf(p)} 부모에게 ${nameOf(k)} 아이를 연결할까요?`)) { sel.value = ''; return; }
+    try { await db.ref(`parents/${p}/${k}`).set(true); await loadLinks(); }
+    catch (err) { alert('연결 실패: ' + (err.code || err.message)); sel.value = ''; }
+  });
+  document.getElementById('linkBody').addEventListener('click', async e => {
+    const b = e.target.closest('[data-unlink]'); if (!b) return;
+    const [p, k] = b.dataset.unlink.split('|');
+    if (!confirm(`${nameOf(p)} 부모와 ${nameOf(k)} 아이의 연결을 끊을까요?`)) return;
+    try { await db.ref(`parents/${p}/${k}`).remove(); await loadLinks(); }
+    catch (err) { alert('끊기 실패: ' + (err.code || err.message)); }
+  });
+  try { await loadLinks(); }
+  catch (err) { document.getElementById('linkLoading').textContent = '연결 정보를 불러오지 못했어요: ' + (err.code || err.message); }
 
   // 최근 활동 (전 사용자, 최신 30건)
   const acts = (await db.ref('userActivity').once('value')).val() || {};
