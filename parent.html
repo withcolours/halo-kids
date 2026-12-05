@@ -53,6 +53,13 @@ main { width:100%; max-width:560px; }
 .notice p { font-size:13px; color:var(--sub); margin:0 0 16px; }
 .notice a { display:inline-block; background:var(--acc); color:#fff; border-radius:99px; padding:10px 20px; font-size:13.5px; font-weight:700; text-decoration:none; }
 .skel { color:var(--sub); font-size:13px; text-align:center; padding:30px 0; }
+.gsteps { display:grid; grid-template-columns:repeat(8,1fr); gap:4px; user-select:none; }
+.gsteps button { border:1.5px solid var(--line); background:var(--card); color:var(--sub); border-radius:10px; padding:9px 0; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; }
+.gsteps button.in { background:color-mix(in srgb,var(--acc) 14%,transparent); border-color:var(--acc); color:var(--ink); }
+.gsteps button.end { background:var(--acc); border-color:var(--acc); color:#fff; }
+.gsum { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px; font-size:13px; }
+.gsum b { font-family:'Jua',sans-serif; font-weight:400; font-size:19px; }
+.ghint { font-size:12px; color:var(--sub); margin-top:8px; line-height:1.6; }
 .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(20px); background:#1f2937; color:#fff; border-radius:12px; padding:11px 16px; font-size:13px; opacity:0; pointer-events:none; transition:.2s; z-index:99; }
 .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
 </style>
@@ -197,10 +204,12 @@ async function loadChild(cuid){
     db.ref(`redemptions/${cuid}`).once('value')
   ]);
   const weeks=wS.val()||{}, checks=cS.val()||{}, reds=rS.val()||{};
+  let pref=null; try{ pref=(await db.ref(`userBookPrefs/${cuid}`).once('value')).val(); }catch(e){ pref={err:1}; }
   const snap=calcSnapshot(weeks,checks);
   children[cuid]={
     profile:uS.val()||{},
     weeks, checks, reds,
+    pref,
     game:computeGame(weeks,checks,reds),
     today:snap.today, week:snap.week
   };
@@ -230,6 +239,18 @@ function render(){
       <a class="planbtn" href="docs.html?child=${encodeURIComponent(cuid)}&v=1.9.0" style="margin-top:8px">${svgCal()} 자료함 · 계획표 올리기</a>
       <button class="planbtn vsw" data-cu="${cuid}" data-nm="${esc(c.profile.nickname||c.profile.username||'아이')}" style="cursor:pointer;font-family:inherit">${svgCal()} 이 아이로 전환</button>
     </div>`;
+  }
+  // 책 고르기 학년 (userBookPrefs/{아이} — 부모·관리자만 바꿈, 아이 화면은 「잠깐 넓혀 보기」만)
+  html+='<div class="sect">책 고르기 학년</div>';
+  for(const cuid of cuids){
+    const c=children[cuid], p=c.profile, nick=p.nickname||p.username||cuid.slice(0,6);
+    const pr=c.pref&&!c.pref.err&&c.pref.from!==undefined?c.pref:null;
+    const a=gpick[cuid]!==undefined?gpick[cuid]:(pr?pr.from:-1), b=gpick[cuid]!==undefined?gpick[cuid]:(pr?pr.to:-1);
+    html+=`<div class="childcard"><div class="chead" style="margin-bottom:10px"><span class="avatar">${esc(String(nick).charAt(0))}</span><span class="cname"><b>${esc(nick)}</b><span>책 찾기에 보일 학년 — 시작·끝 학년을 차례로 누르세요</span></span></div>
+      <div class="gsteps">${GSTEP.map((g,j)=>`<button data-gk="${esc(cuid)}" data-gs="${j}" class="${j===a||j===b?'end':j>a&&j<b?'in':''}">${g}</button>`).join('')}</div>
+      <div class="gsum">${pr?`<b>${GSTEP[pr.from]}${pr.from!==pr.to?' ~ '+GSTEP[pr.to]:''}</b>${gcount(pr.from,pr.to)}`:'<b>정하지 않음</b><span style="color:var(--sub)">지금은 모든 학년 책이 보여요</span>'}
+        ${pr?`<button class="mini" data-gclr="${esc(cuid)}" style="margin-left:auto">범위 없애기</button>`:''}</div>
+      <div class="ghint">${c.pref&&c.pref.err?'학년 범위 저장소 규칙이 아직 게시되지 않았어요.':gpick[cuid]!==undefined?'끝 학년을 누르세요':'책의 학년 범위가 이 범위와 겹치면 보여요(예: 「초1~6」 책은 어느 범위에서나 보임). 아이는 「잠깐 넓혀 보기」만 할 수 있어요.'}</div></div>`;
   }
   // 승인 대기
   const rows=[];
@@ -265,6 +286,24 @@ document.addEventListener('click', async e=>{
     const m=(err&&(err.code||err.message))||String(err);
     toast(/permission/i.test(m)?'처리 실패: 보안 규칙 게시가 필요해요.':'처리 실패: '+m);
   }
+});
+
+const GSTEP=['유아','초1','초2','초3','초4','초5','초6','중등+'];
+const gpick={}; let GH=null;
+fetch('lib-grades.json?v=1.10.0').then(r=>r.json()).then(j=>{GH=j;if(Object.keys(children).length)render();}).catch(()=>{});
+function gcount(a,b){ if(!GH)return ''; let n=0; for(const [k,v] of Object.entries(GH)){ const [lo,hi]=k.split('-').map(Number); if(lo<=b&&hi>=a)n+=v; } return `<span style="color:var(--sub)">약 ${n.toLocaleString()}권 보여요</span>`; }
+async function savePref(cuid,v){
+  try{ await db.ref(`userBookPrefs/${cuid}`).set(v); children[cuid].pref=v; toast(v?'책 학년 범위를 저장했어요.':'학년 범위를 없앴어요.'); }
+  catch(err){ toast(/permission/i.test((err&&(err.code||err.message))||'')?'저장 실패: 보안 규칙 게시가 필요해요.':'저장하지 못했어요.'); }
+  render();
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-gk]'), c=e.target.closest('[data-gclr]');
+  if(c){ if(confirm('학년 범위를 없앨까요? 모든 학년 책이 보여요.')) savePref(c.dataset.gclr,null); return; }
+  if(!g)return;
+  const k=g.dataset.gk, j=+g.dataset.gs;
+  if(gpick[k]===undefined){ gpick[k]=j; render(); }
+  else{ const a=Math.min(gpick[k],j), b=Math.max(gpick[k],j); delete gpick[k]; savePref(k,{from:a,to:b,by:uid,at:Date.now()}); }
 });
 
 function showNotice(title,body,linkTxt,href){

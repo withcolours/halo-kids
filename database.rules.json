@@ -121,6 +121,60 @@
           ".validate": "newData.isBoolean() && $bid.length <= 40"
         }
       }
+    },
+    "userBookPrefs": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('parents').child(auth.uid).child($uid).exists())",
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('parents').child(auth.uid).child($uid).exists())",
+        ".validate": "!newData.exists() || (newData.child('from').isNumber() && newData.child('to').isNumber() && newData.child('from').val() >= 0 && newData.child('to').val() <= 7 && newData.child('from').val() <= newData.child('to').val())"
+      }
+    },
+    "bookNotes": {
+      ".read": "auth != null",
+      "$bid": {
+        "$uid": {
+          ".write": "auth != null && ((auth.uid === $uid) || (!newData.exists() && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('parents').child(auth.uid).child($uid).exists())))",
+          ".validate": "!newData.exists() || ($bid.length <= 40 && newData.child('t').isString() && newData.child('t').val().length >= 1 && newData.child('t').val().length <= 60 && newData.child('n').isString() && newData.child('n').val().length <= 20 && newData.child('at').isNumber())"
+        }
+      }
+    },
+    "bookSheets": {
+      ".read": "auth != null",
+      "$bid": {
+        "$k": {
+          ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (root.child('users').child(auth.uid).child('role').val() === 'parent' && (!data.exists() || data.child('by').val() === auth.uid)))",
+          ".validate": "!newData.exists() || ($bid.length <= 40 && newData.child('t').isString() && newData.child('t').val().length <= 30 && newData.child('u').isString() && newData.child('u').val().beginsWith('https://') && newData.child('u').val().length <= 400 && newData.child('by').val() === auth.uid)"
+        }
+      }
+    },
+    "catalogSettings": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+    },
+    "catalogEdits": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+    },
+    "catalogAdds": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+    },
+    "catalogLog": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+    },
+    "homeShelfOwner": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin' && (!newData.exists() || newData.val() === auth.uid)"
+    },
+    "homeShelf": {
+      "$owner": {
+        ".read": "auth != null && (auth.uid === $owner || root.child('parents').child($owner).child(auth.uid).exists())",
+        ".write": "auth != null && auth.uid === $owner && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+        "$bid": {
+          ".validate": "$bid.length <= 40"
+        }
+      }
     }
   }
 }

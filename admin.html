@@ -32,6 +32,42 @@ tr:nth-child(even) td { background:var(--alt); }
 .kid button:hover { color:#C0392B; }
 .addSel { border:1px solid var(--line); border-radius:8px; padding:4px 6px; font-size:12px; font-family:inherit; background:var(--card); color:var(--ink); }
 .note { width:100%; max-width:860px; font-size:12.5px; color:var(--sub); margin:6px 0 0; }
+.seg { display:flex; gap:4px; background:var(--card); border:1.5px solid var(--line); border-radius:99px; padding:4px; width:100%; max-width:860px; }
+.seg button { flex:1; border:none; background:none; font-family:'Jua',sans-serif; font-size:16px; color:var(--sub); padding:9px 0; border-radius:99px; cursor:pointer; }
+.seg button.on { background:var(--acc); color:#fff; }
+section { width:100%; max-width:860px; display:flex; flex-direction:column; align-items:center; }
+section[hidden] { display:none; }
+.card2 { background:var(--card); border:1.5px solid var(--line); border-radius:16px; padding:14px 16px; width:100%; margin-top:14px; }
+.card2 h3 { font-family:'Jua',sans-serif; font-weight:400; font-size:19px; margin:0 0 4px; }
+.card2 .d { font-size:12.5px; color:var(--sub); margin-bottom:10px; line-height:1.6; }
+.sw { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); }
+.sw .n { flex:1; font-weight:700; font-size:14px; } .sw .n small { display:block; font-weight:500; color:var(--sub); font-size:12px; margin-top:1px; }
+.tgl { position:relative; width:46px; height:26px; flex:0 0 46px; border-radius:99px; background:var(--line); border:none; cursor:pointer; }
+.tgl::after { content:''; position:absolute; left:3px; top:3px; width:20px; height:20px; border-radius:99px; background:#fff; transition:left .15s; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+.tgl.on { background:#2E9E5B; } .tgl.on::after { left:23px; }
+.row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.in { border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:10px; padding:8px 10px; font-size:13.5px; font-family:inherit; }
+.btn { border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:10px; padding:7px 12px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; white-space:nowrap; }
+.btn.pri { background:var(--acc); border-color:var(--acc); color:#fff; }
+.btn.sm { padding:4px 9px; font-size:12px; }
+.pill { display:inline-flex; align-items:center; gap:4px; border:1.5px solid var(--line); border-radius:99px; padding:3px 4px 3px 10px; font-size:12.5px; font-weight:700; margin:2px 4px 2px 0; }
+.pill button { border:none; background:none; color:var(--sub); cursor:pointer; font-size:13px; }
+.bcv { width:34px; aspect-ratio:2/3; border-radius:4px; object-fit:cover; background:var(--alt); display:block; }
+.btbl td { white-space:normal; vertical-align:middle; padding:7px 8px; }
+.btbl .ttl { font-weight:700; min-width:160px; } .btbl .ttl small { display:block; font-weight:500; color:var(--sub); font-size:12px; }
+.tag { display:inline-block; font-size:10.5px; font-weight:700; border-radius:99px; padding:1px 7px; margin:1px 2px 1px 0; background:var(--alt); color:var(--sub); }
+.st { font-size:11.5px; font-weight:700; border-radius:6px; padding:2px 7px; white-space:nowrap; display:inline-block; margin:1px 0; }
+.st.show { background:#E3F4EA; color:#1F7A45; } .st.hide { background:#FDE8E7; color:#B4231A; } .st.ed { background:#FFF1D6; color:#8A5A00; } .st.add { background:#EEE6FA; color:#5B34A8; } .st.home { background:#FFE9C2; color:#7A4B00; }
+.log { font-size:12.5px; color:var(--sub); padding:5px 0; border-bottom:1px dashed var(--line); } .log b { color:var(--ink); }
+.rvi { display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px; }
+.rvi .t { flex:1; line-height:1.5; } .rvi .t small { display:block; color:var(--sub); font-size:12px; margin-top:2px; }
+.rvi.flag { background:#FFF6F5; color:#22303C; border-radius:10px; padding:10px; }
+.grid2 { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px 12px; }
+.grid2 label { font-size:12px; color:var(--sub); font-weight:700; display:flex; flex-direction:column; gap:4px; }
+.ov { position:fixed; inset:0; background:rgba(10,20,30,.55); display:none; align-items:center; justify-content:center; z-index:50; padding:20px; }
+.ov.on { display:flex; }
+.pop { background:var(--card); color:var(--ink); border-radius:18px; width:min(640px,100%); max-height:88vh; overflow:auto; padding:18px 20px; }
+@media (max-width:700px){ .hide-sm { display:none; } }
 </style>
 </head>
 <body>
@@ -41,6 +77,8 @@ tr:nth-child(even) td { background:var(--alt); }
   <h1>관리자</h1>
 </div>
 
+<div class="seg" id="atabs" role="tablist"><button data-at="users" class="on">사용자 · 연결</button><button data-at="books">책 관리</button><button data-at="notes">한 줄 평</button></div>
+<section id="t-users">
 <h2>사용자</h2>
 <div class="panel"><div class="loading" id="usersLoading">불러오는 중...</div>
 <table id="usersTable" style="display:none">
@@ -62,6 +100,36 @@ tr:nth-child(even) td { background:var(--alt); }
 <thead><tr><th>시각</th><th>계정</th><th>활동</th><th>항목</th></tr></thead>
 <tbody id="actBody"></tbody>
 </table></div>
+
+</section>
+
+<section id="t-books" hidden>
+ <div class="card2"><h3>보기 옵션 <span class="muted" style="font-family:'Noto Sans KR';font-size:12px">모든 계정의 책 찾기에 적용</span></h3>
+  <div id="optBody" class="muted">책 목록을 불러오는 중…</div>
+  <div style="margin-top:10px"><div class="muted" style="font-weight:700;margin-bottom:4px">만화라도 보이게 둘 시리즈</div><div id="exList"></div>
+   <div class="row" style="margin-top:6px"><input class="in" id="exIn" list="serList" placeholder="시리즈 이름" style="flex:1;min-width:200px"><button class="btn" id="exAdd">추가</button></div></div>
+  <div style="margin-top:12px"><div class="muted" style="font-weight:700;margin-bottom:4px">통째로 숨긴 시리즈</div><div id="hsList"></div>
+   <div class="row" style="margin-top:6px"><input class="in" id="hsIn" list="serList" placeholder="시리즈 이름" style="flex:1;min-width:200px"><button class="btn" id="hsAdd">숨기기</button></div></div>
+  <datalist id="serList"></datalist>
+ </div>
+ <div class="card2"><h3>책 찾기 · 고치기</h3>
+  <div class="d">제목·ISBN·시리즈·출판사로 찾아요. 고친 칸만 Firebase 에 따로 저장돼서 엑셀을 다시 빌드해도 남아요. 「되돌리기」는 고친 내용을 지우고 원래 값으로 돌려요.</div>
+  <div class="row" style="margin-bottom:10px"><input class="in" type="search" id="bq" placeholder="제목 · ISBN · 시리즈 · 출판사 · id" style="flex:1;min-width:200px">
+   <select class="in" id="bf"><option value="">상태 전체</option><option value="show">보임</option><option value="hide">숨김</option><option value="ed">고침</option><option value="add">추가</option><option value="home">집에 있어요</option></select>
+   <button class="btn pri" id="addOpen">+ 책 추가</button></div>
+  <div class="row muted" style="margin-bottom:6px"><span id="selN">0권 고름</span><button class="btn sm" data-bulk="hide">숨기기</button><button class="btn sm" data-bulk="show">보이기</button><button class="btn sm" data-bulk="home">🏠 집에 있어요</button><button class="btn sm" data-bulk="unhome">집에서 빼기</button><button class="btn sm" data-bulk="tag">태그 붙이기</button></div>
+  <div style="overflow-x:auto"><table class="btbl"><thead><tr><th><input type="checkbox" id="ball" aria-label="모두 고르기"></th><th></th><th>제목 · 시리즈</th><th>학년</th><th class="hide-sm">분야</th><th class="hide-sm">태그</th><th>상태</th><th></th></tr></thead><tbody id="bookBody"></tbody></table></div>
+  <div class="row" style="margin-top:8px"><span class="muted" id="bcount"></span><button class="btn sm" id="bmore" style="display:none">더 보기</button></div>
+ </div>
+ <div class="card2"><h3>최근 바꾼 것</h3><div id="logBody" class="muted">-</div></div>
+</section>
+
+<section id="t-notes" hidden>
+ <div class="card2"><h3>최근 한 줄 평</h3>
+  <div class="d">로그인한 모두가 보는 글이에요. 닉네임만 보이고, 전화번호·주소·링크·나쁜 말은 저장할 때 막아요. 애매한 글은 「확인 필요」로 위에 올려요.</div>
+  <div id="rvBody" class="muted">불러오는 중…</div></div>
+</section>
+<div class="ov" id="bov"><div class="pop" id="bpop"></div></div>
 
 <script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-auth-compat.js"></script>
@@ -96,6 +164,8 @@ window.addEventListener('load', () => {
     window.location.href = 'index.html';
     return;
   }
+  ADM.uid = userId;
+  if (location.hash === '#books' || location.hash === '#notes') showTab(location.hash.slice(1));
 
   // 사용자 목록 + 읽음 수
   const users = (await db.ref('users').once('value')).val() || {};
@@ -185,6 +255,216 @@ window.addEventListener('load', () => {
   document.getElementById('actTable').style.display = '';
   });
 });
+</script>
+<script>
+/* ===== 탭 · 책 관리 · 한 줄 평 (v1.10.0) ===== */
+const ADM = { uid:null, lib:null, set:null, edits:{}, adds:{}, home:{}, sel:{}, shown:60, rows:[], booted:false, notesBooted:false };
+const STEP = ['유아','초1','초2','초3','초4','초5','초6','중등+'];
+const SUBJ = ['문학','역사','사회','과학','예술','영어'];
+const DEF_SET = {hideTags:['만화'],showSeries:['흔한남매 과학 탐험대','흔한남매 세계사 탐험대','흔한남매 방방곡곡 한국사','흔한남매 이상한 나라의 고전 읽기'],hideSeries:[]};
+const TAG_OPTS = [['만화','만화 숨기기','학습만화·만화·그래픽노블 분류와 마법천자문·실험왕·Why? 같은 시리즈'],['전집','전집 묶음 숨기기','권별 목록이 없는 「○○ 전집」 한 줄짜리'],['사전','사전 숨기기','어린이 사전·도감류']];
+const $a = id => document.getElementById(id);
+const escA = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gtx = g => g ? (g[0]===g[1] ? STEP[g[0]] : STEP[g[0]]+'~'+(g[0]===0?STEP[g[1]]:STEP[g[1]].replace('초','')).replace('중등+','중등')) : '';
+function showTab(t){
+  document.querySelectorAll('#atabs button').forEach(b => b.classList.toggle('on', b.dataset.at === t));
+  ['users','books','notes'].forEach(k => $a('t-'+k).hidden = k !== t);
+  history.replaceState(null, '', location.pathname + location.search + (t === 'users' ? '' : '#'+t));
+  if (!ADM.uid) return;
+  if (t === 'books') bootBooks();
+  if (t === 'notes') bootNotes();
+}
+$a('atabs').addEventListener('click', e => { const b = e.target.closest('[data-at]'); if (b) showTab(b.dataset.at); });
+function loadLib(){
+  return new Promise((ok, no) => {
+    if (typeof LIB !== 'undefined') return ok();
+    const sc = document.createElement('script'); sc.src = 'lib-data.js?v=1.10.0'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc);
+  });
+}
+async function logA(id, what){ try { await db.ref('catalogLog').push({ who: ADM.uid, id, what, at: firebase.database.ServerValue.TIMESTAMP }); } catch(e) {} }
+async function bootBooks(){
+  if (ADM.booted) return; ADM.booted = true;
+  try { await loadLib(); } catch(e) { $a('optBody').textContent = '책 목록 파일(lib-data.js)을 불러오지 못했어요.'; return; }
+  const get = async p => { try { return (await db.ref(p).once('value')).val(); } catch(e) { return undefined; } };
+  const [st, ed, ad, hm] = await Promise.all([get('catalogSettings'), get('catalogEdits'), get('catalogAdds'), get('homeShelf/'+ADM.uid)]);
+  if (st === undefined) $a('optBody').innerHTML = '<span style="color:#B4231A">catalog 규칙이 아직 게시되지 않았어요 — 콘솔에서 규칙을 게시한 뒤 새로 고침하세요.</span>';
+  ADM.set = Object.assign({}, DEF_SET, st || {}); ADM.edits = ed || {}; ADM.adds = ad || {}; ADM.home = hm || {};
+  const sers = [...new Set(LIB.map(b => b.sr).filter(Boolean))].sort();
+  $a('serList').innerHTML = sers.map(n => `<option value="${escA(n)}">`).join('');
+  const P = new URLSearchParams(location.search); if (P.get('book')) $a('bq').value = P.get('book');
+  renderOpts(); renderBooks(); renderLog();
+}
+function merged(){
+  const base = LIB.map(b => Object.assign({}, b));
+  Object.entries(ADM.adds).forEach(([id, a]) => { if (a && a.t) base.unshift(Object.assign({ id, a:'', p:'', i:'', sr:'', v:0, g:[1,6], s:'문학', u:'', tg:[], src:[], cv:'' }, a, { id, added:1 })); });
+  const hs = new Set(ADM.set.hideTags||[]), ss = new Set(ADM.set.showSeries||[]), hser = new Set(ADM.set.hideSeries||[]);
+  base.forEach(b => {
+    const e = ADM.edits[b.id];
+    if (e) { b.orig = {}; ['t','a','p','sr','v','g','s','u','tg','cv','desc'].forEach(k => { if (e[k] !== undefined && e[k] !== null) { b.orig[k] = b[k]; b[k] = e[k]; } }); b.ed = Object.keys(b.orig).length ? 1 : 0; if (e.hide) b.hideWhy = '직접 숨김'; }
+    if (!b.hideWhy && (b.tg||[]).some(t => hs.has(t)) && !ss.has(b.sr)) b.hideWhy = (b.tg||[]).filter(t => hs.has(t)).join('·') + ' 숨김';
+    if (!b.hideWhy && b.sr && hser.has(b.sr)) b.hideWhy = '시리즈 숨김';
+  });
+  return base;
+}
+async function saveSet(){
+  try { await db.ref('catalogSettings').set({ hideTags: ADM.set.hideTags||[], showSeries: ADM.set.showSeries||[], hideSeries: ADM.set.hideSeries||[] }); logA('-', '보기 옵션 바꿈'); }
+  catch(e) { alert('저장 실패: ' + (e.code || e.message)); }
+  renderOpts(); renderBooks(); renderLog();
+}
+function renderOpts(){
+  const all = merged();
+  $a('optBody').innerHTML = TAG_OPTS.map(([t, n, d]) => { const on = (ADM.set.hideTags||[]).includes(t); const c = all.filter(b => (b.tg||[]).includes(t)).length;
+    return `<div class="sw"><div class="n">${n}<small>${d} — ${c.toLocaleString()}권</small></div><button class="tgl${on?' on':''}" data-opt="${t}" aria-pressed="${on}" aria-label="${n}"></button></div>`; }).join('');
+  const pills = (arr, k) => (arr||[]).map(n => `<span class="pill">${escA(n)}<button data-rm="${k}" data-n="${escA(n)}" aria-label="빼기">×</button></span>`).join('') || '<span class="muted">없음</span>';
+  $a('exList').innerHTML = pills(ADM.set.showSeries, 'showSeries');
+  $a('hsList').innerHTML = pills(ADM.set.hideSeries, 'hideSeries');
+}
+document.getElementById('t-books').addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t || !ADM.set) return; const d = t.dataset;
+  if (d.opt) { const a = new Set(ADM.set.hideTags||[]); a.has(d.opt) ? a.delete(d.opt) : a.add(d.opt); ADM.set.hideTags = [...a]; return saveSet(); }
+  if (d.rm) { ADM.set[d.rm] = (ADM.set[d.rm]||[]).filter(x => x !== d.n); return saveSet(); }
+  if (t.id === 'exAdd' || t.id === 'hsAdd') { const k = t.id === 'exAdd' ? 'showSeries' : 'hideSeries', inp = $a(t.id === 'exAdd' ? 'exIn' : 'hsIn'), v = inp.value.trim(); if (!v) return; ADM.set[k] = [...new Set([...(ADM.set[k]||[]), v])]; inp.value = ''; return saveSet(); }
+  if (t.id === 'bmore') { ADM.shown += 60; return renderBooks(); }
+  if (t.id === 'addOpen') return openEdit(null);
+  if (d.ed) return openEdit(d.ed);
+  if (d.hide !== undefined) return setHide([d.hide], d.v === '1');
+  if (d.rev) return revert(d.rev);
+  if (d.homeone) return setHome([d.homeone], !ADM.home[d.homeone]);
+  if (d.bulk) {
+    const ids = Object.keys(ADM.sel).filter(k => ADM.sel[k]); if (!ids.length) return alert('먼저 책을 고르세요.');
+    if (d.bulk === 'hide' || d.bulk === 'show') return setHide(ids, d.bulk === 'hide');
+    if (d.bulk === 'home' || d.bulk === 'unhome') return setHome(ids, d.bulk === 'home');
+    if (d.bulk === 'tag') { const tg = prompt('붙일 태그 (예: 만화, 그림책, 크리스마스)'); if (!tg) return; const all = merged(), up = {};
+      ids.forEach(id => { const b = all.find(x => x.id === id); if (!b) return; const nt = [...new Set([...(b.tg||[]), tg.trim()])]; up[id+'/tg'] = nt; up[id+'/by'] = ADM.uid; up[id+'/at'] = Date.now(); (ADM.edits[id] = ADM.edits[id] || {}).tg = nt; });
+      try { await db.ref('catalogEdits').update(up); logA(ids.length+'권', '태그 「'+tg+'」 붙임'); } catch(err) { alert('저장 실패: ' + (err.code||err.message)); }
+      return renderBooks(); }
+  }
+});
+document.getElementById('t-books').addEventListener('change', e => {
+  if (e.target.id === 'ball') { ADM.rows.slice(0, ADM.shown).forEach(b => ADM.sel[b.id] = e.target.checked); renderBooks(); }
+  else if (e.target.dataset.sel) { ADM.sel[e.target.dataset.sel] = e.target.checked; $a('selN').textContent = Object.values(ADM.sel).filter(Boolean).length + '권 고름'; }
+  else if (e.target.id === 'bf') { ADM.shown = 60; renderBooks(); }
+});
+let bqT; $a('bq').addEventListener('input', () => { clearTimeout(bqT); bqT = setTimeout(() => { ADM.shown = 60; renderBooks(); }, 200); });
+function renderBooks(){
+  if (!ADM.set) return;
+  const q = $a('bq').value.trim().toLowerCase(), f = $a('bf').value;
+  const all = merged();
+  ADM.rows = all.filter(b => (!q || (b.t+' '+b.sr+' '+b.p+' '+b.a+' '+b.i+' '+b.id).toLowerCase().includes(q))
+    && (!f || (f === 'hide' ? b.hideWhy : f === 'show' ? !b.hideWhy : f === 'ed' ? (b.ed || (ADM.edits[b.id]||{}).hide) : f === 'add' ? b.added : f === 'home' ? ADM.home[b.id] : true)));
+  const rows = ADM.rows.slice(0, ADM.shown);
+  $a('bookBody').innerHTML = rows.map(b => {
+    const st = [b.hideWhy ? `<span class="st hide">${escA(b.hideWhy)}</span>` : '<span class="st show">보임</span>', b.ed ? '<span class="st ed">고침</span>' : '', b.added ? '<span class="st add">추가</span>' : '', ADM.home[b.id] ? '<span class="st home">집에 있어요</span>' : ''].join(' ');
+    const mine = (ADM.edits[b.id]||{}).hide;
+    return `<tr><td><input type="checkbox" data-sel="${escA(b.id)}" ${ADM.sel[b.id]?'checked':''} aria-label="고르기"></td>
+      <td>${b.cv ? `<img class="bcv" src="${escA(b.cv)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<div class="bcv"></div>'}</td>
+      <td class="ttl">${escA(b.t)}<small>${escA([b.sr && (b.sr + (b.v ? ' ' + b.v : '')), b.p, b.i].filter(Boolean).join(' · '))}</small></td>
+      <td style="white-space:nowrap">${gtx(b.g)}${b.ge ? ' <span class="muted">추정</span>' : ''}</td><td class="hide-sm">${escA(b.s)}${b.u ? ' › ' + escA(b.u) : ''}</td>
+      <td class="hide-sm">${(b.tg||[]).map(t => `<span class="tag">${escA(t)}</span>`).join('')}</td><td>${st}</td>
+      <td style="white-space:nowrap"><button class="btn sm" data-ed="${escA(b.id)}">고치기</button> <button class="btn sm" data-hide="${escA(b.id)}" data-v="${mine?'0':'1'}">${mine?'보이기':'숨기기'}</button>${b.ed||b.added||mine ? ` <button class="btn sm" data-rev="${escA(b.id)}">${b.added?'지우기':'되돌리기'}</button>` : ''} <button class="btn sm" data-homeone="${escA(b.id)}" title="집에 있어요">${ADM.home[b.id]?'🏠✓':'🏠'}</button></td></tr>`;
+  }).join('') || '<tr><td colspan="8" class="muted">찾는 책이 없어요</td></tr>';
+  $a('bcount').textContent = `${ADM.rows.length.toLocaleString()}권 중 ${rows.length.toLocaleString()}권 보는 중 · 전체 ${all.length.toLocaleString()}권 (숨김 ${all.filter(b => b.hideWhy).length.toLocaleString()})`;
+  $a('bmore').style.display = ADM.rows.length > ADM.shown ? '' : 'none';
+  $a('selN').textContent = Object.values(ADM.sel).filter(Boolean).length + '권 고름';
+}
+async function setHide(ids, v){
+  const up = {}; ids.forEach(id => { up[id+'/hide'] = v ? true : null; up[id+'/by'] = ADM.uid; up[id+'/at'] = Date.now(); (ADM.edits[id] = ADM.edits[id] || {}).hide = v || null; });
+  try { await db.ref('catalogEdits').update(up); logA(ids.length === 1 ? ids[0] : ids.length + '권', v ? '숨김' : '보이게 함'); } catch(e) { alert('저장 실패: ' + (e.code||e.message)); }
+  renderBooks(); renderLog();
+}
+async function setHome(ids, v){
+  const up = {}; ids.forEach(id => { up[id] = v ? { at: Date.now() } : null; if (v) ADM.home[id] = up[id]; else delete ADM.home[id]; });
+  try { await db.ref('homeShelf/'+ADM.uid).update(up); await db.ref('homeShelfOwner').set(ADM.uid); logA(ids.length === 1 ? ids[0] : ids.length + '권', v ? '집에 있어요 표시' : '집에서 뺌'); }
+  catch(e) { alert('저장 실패: ' + (e.code||e.message)); }
+  renderBooks();
+}
+async function revert(id){
+  const isAdd = !!ADM.adds[id];
+  if (!confirm(isAdd ? '추가한 이 책을 지울까요?' : '고친 내용을 지우고 원래 값으로 돌릴까요?')) return;
+  try { await db.ref((isAdd ? 'catalogAdds/' : 'catalogEdits/') + id).remove(); if (isAdd) delete ADM.adds[id]; else delete ADM.edits[id]; logA(id, isAdd ? '추가한 책 지움' : '되돌림'); }
+  catch(e) { alert('실패: ' + (e.code||e.message)); }
+  renderBooks(); renderLog();
+}
+function openEdit(id){
+  const all = merged(), b = id ? all.find(x => x.id === id) : { id:'', t:'', a:'', p:'', i:'', sr:'', v:0, g:[1,6], s:'문학', u:'', tg:[], cv:'' };
+  if (!b) return;
+  const base = id ? (LIB.find(x => x.id === id) || ADM.adds[id] || {}) : {};
+  const sel = (n, arr, v) => `<select class="in" id="e_${n}">${arr.map((x, j) => `<option value="${j}" ${j===v?'selected':''}>${x}</option>`).join('')}</select>`;
+  $a('bpop').innerHTML = `<h3 style="font-family:'Jua';font-weight:400;font-size:20px;margin:0 0 4px">${id ? '책 고치기' : '책 추가'}</h3>
+    <div class="muted" style="margin-bottom:10px">${id ? escA(id) + (b.added ? ' · 관리자가 추가한 책' : ' · 바꾼 칸만 따로 저장돼요') : '표지 주소가 없으면 글자 표지로 보여요. 카카오 표지·소개는 로컬 스크립트로 채워요.'}</div>
+    <div class="grid2">
+     <label>제목<input class="in" id="e_t" value="${escA(b.t)}"></label><label>글쓴이<input class="in" id="e_a" value="${escA(b.a)}"></label>
+     <label>출판사<input class="in" id="e_p" value="${escA(b.p)}"></label>${id ? '' : `<label>ISBN<input class="in" id="e_i" value=""></label>`}
+     <label>시리즈<input class="in" id="e_sr" list="serList" value="${escA(b.sr)}"></label><label>권<input class="in" id="e_v" type="number" min="0" value="${b.v||0}"></label>
+     <label>학년 시작${sel('g0', STEP, b.g[0])}</label><label>학년 끝${sel('g1', STEP, b.g[1])}</label>
+     <label>분야<select class="in" id="e_s">${SUBJ.map(x => `<option ${x===b.s?'selected':''}>${x}</option>`).join('')}</select></label><label>하위 분야<input class="in" id="e_u" value="${escA(b.u)}"></label>
+     <label>태그(쉼표로)<input class="in" id="e_tg" value="${escA((b.tg||[]).join(', '))}"></label><label>표지 주소(https)<input class="in" id="e_cv" value="${escA(b.cv)}"></label>
+    </div>
+    <label class="muted" style="display:flex;flex-direction:column;gap:4px;margin-top:8px;font-weight:700;font-size:12px">책 소개(비우면 원래 소개)<textarea class="in" id="e_desc" rows="3">${escA((ADM.edits[id]||{}).desc || '')}</textarea></label>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="e_x">닫기</button><button class="btn pri" id="e_ok">저장</button></div>`;
+  $a('bov').classList.add('on');
+  $a('e_x').onclick = () => $a('bov').classList.remove('on');
+  $a('e_ok').onclick = async () => {
+    const g0 = +$a('e_g0').value, g1 = +$a('e_g1').value;
+    const v = { t: $a('e_t').value.trim(), a: $a('e_a').value.trim(), p: $a('e_p').value.trim(), sr: $a('e_sr').value.trim(), v: +$a('e_v').value || 0,
+      g: [Math.min(g0, g1), Math.max(g0, g1)], s: $a('e_s').value, u: $a('e_u').value.trim(), tg: $a('e_tg').value.split(',').map(x => x.trim()).filter(Boolean), cv: $a('e_cv').value.trim() };
+    if (!v.t) return alert('제목을 넣어 주세요.');
+    if (v.cv && !/^https:\/\//.test(v.cv) && !/^covers\//.test(v.cv)) return alert('표지 주소는 https:// 로 시작해야 해요.');
+    const desc = $a('e_desc').value.trim();
+    try {
+      if (!id) {
+        const isbn = ($a('e_i').value || '').replace(/[^0-9Xx]/g, '');
+        if (isbn && LIB.some(x => x.i === isbn)) return alert('이미 목록에 있는 ISBN 이에요. 찾아서 고쳐 주세요.');
+        const nid = isbn ? 'm-' + isbn : db.ref('catalogAdds').push().key;
+        const rec = Object.assign(v, { i: isbn, by: ADM.uid, at: Date.now() }); if (desc) rec.desc = desc;
+        await db.ref('catalogAdds/' + nid).set(rec); ADM.adds[nid] = rec; logA(nid, '책 추가: ' + v.t);
+      } else if (b.added) {
+        const rec = Object.assign({}, ADM.adds[id], v, { by: ADM.uid, at: Date.now() }); if (desc) rec.desc = desc;
+        await db.ref('catalogAdds/' + id).set(rec); ADM.adds[id] = rec; logA(id, '추가한 책 고침');
+      } else {
+        const ch = {}; const same = (x, y) => JSON.stringify(x ?? '') === JSON.stringify(y ?? '');
+        Object.keys(v).forEach(k => { if (!same(v[k], base[k])) ch[k] = v[k]; });
+        if (desc) ch.desc = desc;
+        const prev = ADM.edits[id] || {}; const rec = { hide: prev.hide || null, by: ADM.uid, at: Date.now() };
+        Object.assign(rec, ch);
+        if (!Object.keys(ch).length && !ADM.edits[id]) { $a('bov').classList.remove('on'); return; }
+        if (!Object.keys(ch).length && !prev.hide) { await db.ref('catalogEdits/' + id).remove(); delete ADM.edits[id]; }
+        else { await db.ref('catalogEdits/' + id).set(rec); ADM.edits[id] = rec; }
+        logA(id, '고침: ' + (Object.keys(ch).join(', ') || '없음'));
+      }
+      $a('bov').classList.remove('on'); renderBooks(); renderOpts(); renderLog();
+    } catch(e) { alert('저장 실패: ' + (e.code || e.message)); }
+  };
+}
+$a('bov').addEventListener('click', e => { if (e.target.id === 'bov') $a('bov').classList.remove('on'); });
+async function renderLog(){
+  try {
+    const l = (await db.ref('catalogLog').orderByChild('at').limitToLast(50).once('value')).val() || {};
+    const lib = typeof LIB !== 'undefined' ? LIB : [];
+    const tt = id => { const b = lib.find(x => x.id === id) || ADM.adds[id]; return b ? b.t : id; };
+    $a('logBody').innerHTML = Object.values(l).sort((a, b) => (b.at||0) - (a.at||0)).map(x => `<div class="log">${fmt(x.at)} · <b>${escA(tt(x.id))}</b> — ${escA(x.what)}</div>`).join('') || '아직 바꾼 것이 없어요.';
+  } catch(e) { $a('logBody').textContent = '변경 기록을 불러오지 못했어요(규칙 게시 전일 수 있어요).'; }
+}
+const BADN = /(\d{2,3}[-. ]?\d{3,4}[-. ]?\d{4})|https?:|www\.|[가-힣]+(동|로|길)\s?\d+|\d+\s?(동|호)\s?\d*|씨발|시발|ㅅㅂ|병신|ㅂㅅ|개새|좆|존나|지랄|꺼져|죽어|바보|멍청|싫어|최악/;
+async function bootNotes(){
+  if (ADM.notesBooted) return; ADM.notesBooted = true;
+  try { await loadLib(); } catch(e) {}
+  let all, us;
+  try { all = (await db.ref('bookNotes').once('value')).val() || {}; us = (await db.ref('users').once('value')).val() || {}; }
+  catch(e) { $a('rvBody').textContent = '한 줄 평을 불러오지 못했어요(규칙 게시 전일 수 있어요).'; return; }
+  const lib = typeof LIB !== 'undefined' ? LIB : [];
+  const items = []; Object.entries(all).forEach(([bid, m]) => Object.entries(m || {}).forEach(([u, x]) => items.push({ bid, u, ...x })));
+  items.forEach(x => x.flag = BADN.test(x.t || ''));
+  items.sort((a, b) => (b.flag - a.flag) || ((b.at||0) - (a.at||0)));
+  const draw = () => {
+    $a('rvBody').innerHTML = items.slice(0, 200).map((x, i) => { const b = lib.find(y => y.id === x.bid || (y.al||[]).includes(x.bid)); const un = us[x.u] ? (us[x.u].username || '') : '';
+      return `<div class="rvi${x.flag?' flag':''}"><div class="t">${x.flag ? '<b style="color:#B4231A">확인 필요 · </b>' : ''}「${escA(x.t)}」<small>${escA(b ? b.t : x.bid)} · ${escA(x.n || '친구')}${un ? ' (' + escA(un) + ')' : ''} · ${fmt(x.at)}</small></div><button class="btn sm" data-dn="${i}">지우기</button></div>`; }).join('') || '아직 한 줄 평이 없어요.';
+  };
+  draw();
+  $a('rvBody').onclick = async e => { const b = e.target.closest('[data-dn]'); if (!b) return; const x = items[+b.dataset.dn];
+    if (!confirm('「' + x.t + '」 한 줄 평을 지울까요?')) return;
+    try { await db.ref(`bookNotes/${x.bid}/${x.u}`).remove(); items.splice(+b.dataset.dn, 1); logA(x.bid, '한 줄 평 지움'); draw(); } catch(err) { alert('지우기 실패: ' + (err.code||err.message)); } };
+}
 </script>
 </body>
 </html>
