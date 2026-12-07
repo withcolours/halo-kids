@@ -112,6 +112,14 @@ section[hidden] { display:none; }
    <div class="row" style="margin-top:6px"><input class="in" id="hsIn" list="serList" placeholder="시리즈 이름" style="flex:1;min-width:200px"><button class="btn" id="hsAdd">숨기기</button></div></div>
   <datalist id="serList"></datalist>
  </div>
+ <div class="card2" id="libCard"><h3>도서관 조회 <span class="muted" style="font-family:'Noto Sans KR';font-size:12px">부모·관리자 책 미리보기의 「도서관에서 빌리기」 · 도서관 정보나루</span></h3>
+  <div class="d">인증키: <a href="https://www.data4library.kr" target="_blank" rel="noopener">도서관 정보나루</a> 회원가입 → 마이페이지에서 인증키 신청(무료, 하루 500번). 지역은 시·군·구 코드 5자리예요(정보나루 매뉴얼 부록 「지역코드」). 인증키와 지역은 이 DB에만 저장되고 공개 코드에는 들어가지 않아요.</div>
+  <div class="row"><input class="in" id="lkKey" type="password" placeholder="인증키" autocomplete="off" style="flex:1;min-width:220px"><button class="btn sm" id="lkShow">보기</button></div>
+  <div id="lkRegs" style="margin-top:8px"></div>
+  <div class="row" style="margin-top:6px"><input class="in" id="lkName" placeholder="이름 (예: ○○시)" style="width:150px"><input class="in" id="lkCode" placeholder="코드 5자리" inputmode="numeric" maxlength="5" style="width:120px"><button class="btn sm" id="lkAddR">지역 추가</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn pri" id="lkSave">저장</button><button class="btn" id="lkTest">시험 조회</button><span class="muted" id="lkUse"></span></div>
+  <div id="lkOut" class="muted" style="margin-top:8px;line-height:1.7"></div>
+ </div>
  <div class="card2"><h3>책 찾기 · 고치기</h3>
   <div class="d">제목·ISBN·시리즈·출판사로 찾아요. 고친 칸만 Firebase 에 따로 저장돼서 엑셀을 다시 빌드해도 남아요. 「되돌리기」는 고친 내용을 지우고 원래 값으로 돌려요.</div>
   <div class="row" style="margin-bottom:10px"><input class="in" type="search" id="bq" placeholder="제목 · ISBN · 시리즈 · 출판사 · id" style="flex:1;min-width:200px">
@@ -278,7 +286,7 @@ $a('atabs').addEventListener('click', e => { const b = e.target.closest('[data-a
 function loadLib(){
   return new Promise((ok, no) => {
     if (typeof LIB !== 'undefined') return ok();
-    const sc = document.createElement('script'); sc.src = 'lib-data.js?v=1.10.0'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = 'lib-data.js?v=1.11.0'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc);
   });
 }
 async function logA(id, what){ try { await db.ref('catalogLog').push({ who: ADM.uid, id, what, at: firebase.database.ServerValue.TIMESTAMP }); } catch(e) {} }
@@ -292,8 +300,45 @@ async function bootBooks(){
   const sers = [...new Set(LIB.map(b => b.sr).filter(Boolean))].sort();
   $a('serList').innerHTML = sers.map(n => `<option value="${escA(n)}">`).join('');
   const P = new URLSearchParams(location.search); if (P.get('book')) $a('bq').value = P.get('book');
-  renderOpts(); renderBooks(); renderLog();
+  renderOpts(); renderBooks(); renderLog(); bootLibCfg(get);
 }
+/* ===== 도서관 조회 설정 (libConfig: {key, regions:[{n,c}]}) ===== */
+async function bootLibCfg(get){
+  const c = await get('libConfig');
+  if (c === undefined) { $a('lkOut').innerHTML = '<span style="color:#B4231A">libConfig 규칙이 아직 게시되지 않았어요 — 콘솔에서 규칙을 게시한 뒤 새로 고침하세요.</span>'; }
+  ADM.libc = Object.assign({ key: '', regions: [] }, c || {}); ADM.libc.regions = ADM.libc.regions || [];
+  $a('lkKey').value = ADM.libc.key || '';
+  const day = new Date(Date.now() + 9*36e5).toISOString().slice(0, 10);
+  const u = await get('libUsage/' + day); $a('lkUse').textContent = '오늘 사용 ' + (u || 0) + ' / 500번';
+  renderLibRegs();
+}
+function renderLibRegs(){
+  $a('lkRegs').innerHTML = ADM.libc.regions.map((r, k) => `<span class="pill">${escA(r.n)} · ${escA(r.c)}<button data-lkrm="${k}" aria-label="빼기">×</button></span>`).join('') || '<span class="muted">조회할 지역이 없어요</span>';
+}
+async function libProbe(key, code, isbn){
+  const u = 'https://data4library.kr/api/libSrchByBook?' + new URLSearchParams({ authKey: key, isbn, region: code.slice(0, 2), dtl_region: code, pageSize: 100, format: 'json' });
+  const R = (await (await fetch(u)).json()).response || {};
+  if (R.error) throw new Error(R.errCode === 'vitalizationErr' ? '인증키가 아직 승인 전이에요(정보나루 승인 대기)' : R.error);
+  return (R.libs || []).map(o => o.lib || o).filter(l => l && l.libName).map(l => l.libName);
+}
+$a('libCard').addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t || !ADM.libc) return;
+  if (t.id === 'lkShow') { const k = $a('lkKey'); k.type = k.type === 'password' ? 'text' : 'password'; t.textContent = k.type === 'password' ? '보기' : '숨기기'; return; }
+  if (t.dataset.lkrm !== undefined) { ADM.libc.regions.splice(+t.dataset.lkrm, 1); return renderLibRegs(); }
+  if (t.id === 'lkAddR') { const n = $a('lkName').value.trim(), c = $a('lkCode').value.trim();
+    if (!n || !/^\d{5}$/.test(c)) return alert('이름과 5자리 지역 코드를 넣어 주세요.');
+    ADM.libc.regions.push({ n: n.slice(0, 20), c }); $a('lkName').value = ''; $a('lkCode').value = ''; return renderLibRegs(); }
+  if (t.id === 'lkSave') { const key = $a('lkKey').value.trim();
+    try { await db.ref('libConfig').set(key ? { key: key.slice(0, 100), regions: ADM.libc.regions } : null); ADM.libc.key = key; logA('-', '도서관 조회 설정 바꿈'); $a('lkOut').textContent = '저장했어요. 책 찾기를 새로 고치면 적용돼요.'; }
+    catch (e2) { $a('lkOut').innerHTML = '<span style="color:#B4231A">저장하지 못했어요 (DB 규칙 확인).</span>'; } return; }
+  if (t.id === 'lkTest') { const key = $a('lkKey').value.trim(); if (!key || !ADM.libc.regions.length) return alert('인증키와 지역을 먼저 넣어 주세요.');
+    const sample = (LIB.find(b => b.t === '마당을 나온 암탉' && /^97/.test(b.i)) || {}).i || '9788946414723';
+    $a('lkOut').textContent = '시험 조회 중… (지역마다 1번 씀)';
+    const out = [];
+    for (const r of ADM.libc.regions) { try { const ls = await libProbe(key, r.c, sample); out.push(`<b>${escA(r.n)}</b> (${escA(r.c)}): ${ls.length ? ls.length + '곳 — ' + escA(ls.slice(0, 6).join(', ')) + (ls.length > 6 ? ' …' : '') : '<span style="color:#B4231A">0곳 — 코드를 확인하세요</span>'}`); }
+      catch (e2) { out.push(`<b>${escA(r.n)}</b>: <span style="color:#B4231A">${escA(e2.message)}</span>`); } }
+    $a('lkOut').innerHTML = `시험 책 ISBN ${escA(sample)}<br>` + out.join('<br>') + '<br><span class="muted">시험 조회는 하루 사용 횟수에 세지 않아요(지역 수만큼 씀)</span>'; return; }
+});
 function merged(){
   const base = LIB.map(b => Object.assign({}, b));
   Object.entries(ADM.adds).forEach(([id, a]) => { if (a && a.t) base.unshift(Object.assign({ id, a:'', p:'', i:'', sr:'', v:0, g:[1,6], s:'문학', u:'', tg:[], src:[], cv:'' }, a, { id, added:1 })); });

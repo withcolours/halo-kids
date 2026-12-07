@@ -53,6 +53,16 @@
         ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('parents').child(auth.uid).child($uid).exists())"
       }
     },
+    "userPlanLinks": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('parents').child(auth.uid).child($uid).exists())",
+        ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('parents').child(auth.uid).child($uid).exists())",
+        "$k": {
+          ".validate": "newData.hasChildren(['n', 'u']) && newData.child('n').isString() && newData.child('n').val().length <= 20 && newData.child('u').isString() && newData.child('u').val().beginsWith('https://') && newData.child('u').val().length <= 400"
+        }
+      }
+    },
     "userTasks": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
       "$uid": {
@@ -175,6 +185,25 @@
         "$bid": {
           ".validate": "$bid.length <= 40"
         }
+      }
+    },
+    "libConfig": {
+      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'parent')",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".validate": "!newData.exists() || (newData.child('key').isString() && newData.child('key').val().length <= 100)"
+    },
+    "libAvail": {
+      "$isbn": {
+        ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'parent')",
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'parent')",
+        ".validate": "$isbn.length === 13 && (!newData.exists() || newData.child('ld').isString())"
+      }
+    },
+    "libUsage": {
+      "$day": {
+        ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'parent')",
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'parent')",
+        ".validate": "$day.length === 10 && newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
       }
     }
   }

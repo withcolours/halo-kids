@@ -290,7 +290,7 @@ document.addEventListener('click', async e=>{
 
 const GSTEP=['유아','초1','초2','초3','초4','초5','초6','중등+'];
 const gpick={}; let GH=null;
-fetch('lib-grades.json?v=1.10.0').then(r=>r.json()).then(j=>{GH=j;if(Object.keys(children).length)render();}).catch(()=>{});
+fetch('lib-grades.json?v=1.11.0').then(r=>r.json()).then(j=>{GH=j;if(Object.keys(children).length)render();}).catch(()=>{});
 function gcount(a,b){ if(!GH)return ''; let n=0; for(const [k,v] of Object.entries(GH)){ const [lo,hi]=k.split('-').map(Number); if(lo<=b&&hi>=a)n+=v; } return `<span style="color:var(--sub)">약 ${n.toLocaleString()}권 보여요</span>`; }
 async function savePref(cuid,v){
   try{ await db.ref(`userBookPrefs/${cuid}`).set(v); children[cuid].pref=v; toast(v?'책 학년 범위를 저장했어요.':'학년 범위를 없앴어요.'); }
