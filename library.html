@@ -83,7 +83,10 @@ html.embed .wrap { display:none; }
 .strip img, .strip i { width:46px; aspect-ratio:2/3; object-fit:cover; border-radius:5px; box-shadow:0 2px 6px rgba(0,0,0,.18); margin-left:-14px; background:var(--alt); display:block; }
 .strip img:first-child, .strip i:first-child { margin-left:0; }
 .sr .n { font-family:'Jua',sans-serif; font-size:18px; } .sr .d { font-size:12px; color:var(--sub); margin-top:2px; }
-.back2 { border:none; background:none; color:var(--acc); font-weight:700; font-size:14px; cursor:pointer; padding:0; margin:0 0 10px; font-family:inherit; }
+.back2 { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 16px 0 12px; margin:8px 0 16px; border:1.5px solid var(--acc); border-radius:999px; background:var(--card); color:var(--acc); font-weight:700; font-size:15px; font-family:inherit; cursor:pointer; }
+.back2 svg { flex:none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .back2 { --acc:#5AB0FF; } }
+:root[data-theme="dark"] .back2 { --acc:#5AB0FF; }
 /* 팝업 */
 .ov { position:fixed; inset:0; background:rgba(10,20,30,.55); display:none; align-items:center; justify-content:center; z-index:50; padding:20px; }
 .ov.on { display:flex; }
@@ -140,7 +143,7 @@ html.embed .wrap { display:none; }
 </div>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="pop" id="pop"></div></div>
 
-<script src="lib-data.js?v=1.11.0"></script>
+<script src="lib-data.js?v=1.11.1"></script>
 <script>
 /* ===== 기본 값 ===== */
 const STEP=['유아','초1','초2','초3','초4','초5','초6','중등+'];
@@ -267,7 +270,7 @@ function render(){
    main=`<div class="count">${S.skind==='au'?'작가':'시리즈'} ${f.length.toLocaleString()}개 — 누르면 그 ${S.skind==='au'?'작가 책':'시리즈'}만 모아 봐요</div><div class="grid">${f.slice(0,S.shown).map(g=>serCard(g,S.skind==='au')).join('')}</div>${f.length>S.shown?`<button class="btn more" id="more">더 보기 (${f.length-S.shown}개 남음)</button>`:''}`;
   }else{
    const isAu=S.sr.startsWith('au:'), nm=isAu?S.sr.slice(3):S.sr;
-   nav=`<button class="back2" ${S.prev?'data-back="1">‹ 돌아가기':'data-sr="">‹ 목록'}</button><h2 style="font-family:'Jua';font-weight:400;margin:0 0 10px">${isAu?'<small style="font-size:15px;color:var(--sub)">작가 · </small>':''}${esc(nm)}</h2>`;
+   nav=`<button class="back2" ${S.prev?'data-back="1"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>돌아가기':'data-sr=""><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>목록'}</button><h2 style="font-family:'Jua';font-weight:400;margin:0 0 10px">${isAu?'<small style="font-size:15px;color:var(--sub)">작가 · </small>':''}${esc(nm)}</h2>`;
    list=isAu?B.filter(b=>vis(b)&&akey(b)===nm&&(b.s==='영어')===(S.lang==='en')).sort((x,y)=>KO.compare(x.sr||'힣',y.sr||'힣')||(x.v||999)-(y.v||999)):(B.filter(b=>b.sr===S.sr&&vis(b))).sort((x,y)=>(x.v||999)-(y.v||999));
    main=gridOut(filt(list),1);list=null;
   }
@@ -293,7 +296,7 @@ function render(){
   }else{
    const pl=A.filter(b=>(b.src||[]).some(x=>fam(x)===S.lf));
    const gs=[...new Set(pl.flatMap(b=>(b.src||[]).filter(x=>fam(x)===S.lf).map(lvl)).filter(Boolean))].sort();
-   nav=`<button class="back2" data-lf="">‹ 추천 목록</button><h2 style="font-family:'Jua';font-weight:400;margin:0 0 10px">${esc(S.lf)}</h2>`+(gs.length>1?`<div class="chips">${['',...gs].map(g=>`<button class="chip${S.lg===g?' on':''}" data-lg="${esc(g)}">${esc(g)||'전체'}</button>`).join('')}</div>`:'');
+   nav=`<button class="back2" data-lf=""><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>추천 목록</button><h2 style="font-family:'Jua';font-weight:400;margin:0 0 10px">${esc(S.lf)}</h2>`+(gs.length>1?`<div class="chips">${['',...gs].map(g=>`<button class="chip${S.lg===g?' on':''}" data-lg="${esc(g)}">${esc(g)||'전체'}</button>`).join('')}</div>`:'');
    list=pl.filter(b=>!S.lg||(b.src||[]).some(x=>fam(x)===S.lf&&lvl(x)===S.lg));
   }
  }

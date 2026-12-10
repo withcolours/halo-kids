@@ -286,7 +286,7 @@ $a('atabs').addEventListener('click', e => { const b = e.target.closest('[data-a
 function loadLib(){
   return new Promise((ok, no) => {
     if (typeof LIB !== 'undefined') return ok();
-    const sc = document.createElement('script'); sc.src = 'lib-data.js?v=1.11.0'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = 'lib-data.js?v=1.11.1'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc);
   });
 }
 async function logA(id, what){ try { await db.ref('catalogLog').push({ who: ADM.uid, id, what, at: firebase.database.ServerValue.TIMESTAMP }); } catch(e) {} }
